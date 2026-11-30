@@ -1,7 +1,7 @@
-'''
+"""
 PLUTO.py
 
-Interface layer for PLUTO SDR: connection and setup, TX tone generation, 
+Interface layer for PLUTO SDR: connection and setup, TX tone generation,
 RX gain control, and receive power
 
 Power measurements
@@ -47,12 +47,22 @@ restored to manual on exit.
 
 Author: Kobe Prior
 Last Modified: November 19 2026
-'''
+"""
+
 import time
 import adi
 import numpy as np
-from config import (FREQ, BASE_BAND, SAMP_RATE, BUFFER_SIZE, RX_GAIN,
-                    TX_GAIN, FULL_SCALE, TONE_WREF, TONE_WSUM)
+from config import (
+    FREQ,
+    BASE_BAND,
+    SAMP_RATE,
+    BUFFER_SIZE,
+    RX_GAIN,
+    TX_GAIN,
+    FULL_SCALE,
+    TONE_WREF,
+    TONE_WSUM,
+)
 
 TX_ACTIVE = False
 sdr = None
@@ -104,7 +114,7 @@ def set_gain(rx_gain: float = None, tx_gain: float = None):
 
 
 def tx():
-    '''Enable hardware DDS tone generation and restore TX gain'''
+    """Enable hardware DDS tone generation and restore TX gain"""
     global TX_ACTIVE, TX_GAIN
     if sdr is not None:
         sdr.tx_hardwaregain_chan0 = float(TX_GAIN)
@@ -113,7 +123,7 @@ def tx():
 
 
 def stop_tx():
-    '''Disable hardware DDS tone generation and mute carrier feedthrough'''
+    """Disable hardware DDS tone generation and mute carrier feedthrough"""
     global TX_ACTIVE
     if sdr is not None:
         sdr.dds_single_tone(0, 0, 0)
@@ -127,63 +137,65 @@ def discard_buffer():
 
 
 def power_to_dBFS(power: float) -> float:
-    '''Convert mean power (mean of |s|^2) to dBFS relative to FULL_SCALE'''
+    """Convert mean power (mean of |s|^2) to dBFS relative to FULL_SCALE"""
     return 10 * np.log10(power / FULL_SCALE**2 + 1e-20)
 
 
 def tone_power(s: np.ndarray) -> float:
-    '''
+    """
     Power of the tone at BASE_BAND in one rx buffer (windowed single-bin DFT).
     Same units as mean(|s|^2); equals it for a pure tone at BASE_BAND.
-    '''
+    """
     A = np.dot(s, TONE_WREF) / TONE_WSUM
     return float(np.abs(A) ** 2)
+
 
 def get_tone_energy(n_avg: int = 1) -> float:
     return float(np.mean([tone_power(sdr.rx()) for _ in range(n_avg)]))
 
+
 def get_dBFS():
-    '''
+    """
     Tone power at BASE_BAND of one rx buffer, relative to full scale.
     Rejects noise and out-of-bin signals; see "Power measurements" in the header.
-    '''
+    """
     s = sdr.rx()
     return power_to_dBFS(tone_power(s))
 
 
 def get_total_dBFS():
-    '''
+    """
     Total power of one rx buffer (mean of I^2 + Q^2) relative to full scale.
     Use for ADC loading / AGC checks, not for tone measurements.
-    '''
+    """
     s = sdr.rx()
-    return power_to_dBFS(np.mean(np.abs(s)**2))
+    return power_to_dBFS(np.mean(np.abs(s) ** 2))
 
 
 def get_energy() -> float:
     "For receive mode: get energy without averaging (total power)"
     rx = sdr.rx()
-    return float(np.mean(np.abs(rx)**2))
+    return float(np.mean(np.abs(rx) ** 2))
 
 
 def get_mean_dev():
     rx = sdr.rx()
-    avg_power = np.mean(np.abs(rx)**2)
-    std_power = np.std(np.abs(rx)**2)
+    avg_power = np.mean(np.abs(rx) ** 2)
+    std_power = np.std(np.abs(rx) ** 2)
     return (avg_power, std_power)
 
 
 def moving_average(x, window=8):
     x = np.asarray(x)
-    return np.convolve(x, np.ones(window) / window, mode='valid')
+    return np.convolve(x, np.ones(window) / window, mode="valid")
 
 
 # --- Test notion of dBFS: with AGC on we should see about -12 dBFS (total power) ---
 if __name__ == "__main__":
     import matplotlib.pyplot as plt
 
-    N_BUFFERS = 200          # number of rx buffers to log
-    SETTLE_S = 1.0           # wait after enabling TX + AGC
+    N_BUFFERS = 200  # number of rx buffers to log
+    SETTLE_S = 1.0  # wait after enabling TX + AGC
     AGC_TARGET_DBFS = -12.0
 
     if sdr is None:
@@ -196,16 +208,17 @@ if __name__ == "__main__":
         # Transmit and give the AGC time to converge
         tx()
         time.sleep(SETTLE_S)
-        for _ in range(10):      # flush stale buffers captured before AGC settled
+        for _ in range(10):  # flush stale buffers captured before AGC settled
             discard_buffer()
 
         levels, gains, peaks = [], [], []
         for _ in range(N_BUFFERS):
             s = sdr.rx()
-            levels.append(power_to_dBFS(np.mean(np.abs(s) ** 2)))  # total power: the AGC regulates this
+            levels.append(
+                power_to_dBFS(np.mean(np.abs(s) ** 2))
+            )  # total power: the AGC regulates this
             peaks.append(max(np.max(np.abs(s.real)), np.max(np.abs(s.imag))))
             gains.append(sdr.rx_hardwaregain_chan0)  # gain chosen by the AGC
-
 
     finally:
         stop_tx()
@@ -215,14 +228,22 @@ if __name__ == "__main__":
     levels, gains, peaks = np.array(levels), np.array(gains), np.array(peaks)
 
     print(f"Mean dBFS: {levels.mean():.2f}  (std {levels.std():.2f})")
-    print(f"Offset from {AGC_TARGET_DBFS:.0f} dBFS target: {levels.mean() - AGC_TARGET_DBFS:+.2f} dB")
-    print(f"AGC gain: {gains.mean():.1f} dB (min {gains.min():.1f}, max {gains.max():.1f})")
-    print(f"Peak |I| or |Q|: {peaks.max():.0f} of {FULL_SCALE - 1} (near full scale means clipping)")
+    print(
+        f"Offset from {AGC_TARGET_DBFS:.0f} dBFS target: {levels.mean() - AGC_TARGET_DBFS:+.2f} dB"
+    )
+    print(
+        f"AGC gain: {gains.mean():.1f} dB (min {gains.min():.1f}, max {gains.max():.1f})"
+    )
+    print(
+        f"Peak |I| or |Q|: {peaks.max():.0f} of {FULL_SCALE - 1} (near full scale means clipping)"
+    )
 
     # --- Plot ---
     fig, ax1 = plt.subplots(figsize=(10, 5))
     ax1.plot(levels, label="Measured dBFS")
-    ax1.axhline(AGC_TARGET_DBFS, color="k", linestyle="--", label="AGC target (-12 dBFS)")
+    ax1.axhline(
+        AGC_TARGET_DBFS, color="k", linestyle="--", label="AGC target (-12 dBFS)"
+    )
     ax1.set_xlabel("Buffer index")
     ax1.set_ylabel("dBFS")
     ax1.grid(True)
