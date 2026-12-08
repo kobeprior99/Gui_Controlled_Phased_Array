@@ -1,0 +1,10 @@
+Output: Generates pick and place files
+Type  : Pick Place
+From  : Variant [[No Variations]] of Project [16_Port_Phase_Shifting_Network.PrjPcb]
+   Generated File[Pick Place for Phase_Shifting_Network_PCB.csv]
+
+
+Files Generated   : 1
+Documents Printed : 0
+
+Finished Output Generation At 10:56:43 AM On 2/2/2026

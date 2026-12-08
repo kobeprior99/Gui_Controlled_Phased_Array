@@ -1,0 +1,418 @@
+*************************************************************
+FileName = Phase_Shifting_Network_PCB.GBR
+AutoAperture = True
+*************************************************************
+Generating : Bottom Overlay
+      File : Phase_Shifting_Network_PCB.GBO
+
+    Adding Layer      : Bottom Overlay
+
+
+Used DCodes :
+    D12
+*************************************************************
+
+*************************************************************
+Generating : Top Solder
+      File : Phase_Shifting_Network_PCB.GTS
+
+    Adding Layer      : Top Solder
+
+    Adding Layer      : TOP
+
+    Adding Layer      : Multi-Layer
+
+
+Used DCodes :
+    D23
+    D24
+    D25
+    D26
+    D27
+    D28
+    D29
+    D30
+    D31
+    D32
+    D33
+    D34
+    D35
+    D36
+    D37
+    D38
+    D39
+    D40
+*************************************************************
+
+*************************************************************
+Generating : Bottom Assembly
+      File : Phase_Shifting_Network_PCB.GM20
+
+    Adding Layer      : Bottom Assembly
+
+
+Used DCodes :
+    D12
+*************************************************************
+
+*************************************************************
+Generating : Top Component Center
+      File : Phase_Shifting_Network_PCB.GM16
+
+    Adding Layer      : Top Component Center
+
+
+Used DCodes :
+    D68
+*************************************************************
+
+*************************************************************
+Generating : VCC
+      File : Phase_Shifting_Network_PCB.GP2
+
+    Adding Layer      : VCC
+
+    Adding Layer      : Multi-Layer
+
+
+Used DCodes :
+    D44
+    D45
+    D46
+    D47
+    D49
+    D50
+    D51
+    D52
+    D53
+    D54
+    D55
+    D56
+    D57
+    D58
+    D59
+    D60
+    D61
+    D62
+    D63
+    D64
+    D65
+    D66
+*************************************************************
+
+*************************************************************
+Generating : Bottom Paste
+      File : Phase_Shifting_Network_PCB.GBP
+
+    Adding Layer      : Bottom Paste
+
+    Adding Layer      : Bottom
+
+    Adding Layer      : Multi-Layer
+
+
+Used DCodes :
+    D23
+*************************************************************
+
+*************************************************************
+Generating : Bottom Pad Master
+      File : Phase_Shifting_Network_PCB.GPB
+
+    Adding Layer      : Bottom
+
+    Adding Layer      : Multi-Layer
+
+
+Used DCodes :
+    D23
+    D36
+    D37
+    D38
+*************************************************************
+
+*************************************************************
+Generating : Bottom Solder
+      File : Phase_Shifting_Network_PCB.GBS
+
+    Adding Layer      : Bottom Solder
+
+    Adding Layer      : Bottom
+
+    Adding Layer      : Multi-Layer
+
+
+Used DCodes :
+    D23
+    D36
+    D37
+    D38
+    D39
+    D40
+*************************************************************
+
+*************************************************************
+Generating : Bottom
+      File : Phase_Shifting_Network_PCB.GBL
+
+    Adding Layer      : Bottom
+
+    Adding Layer      : Multi-Layer
+
+
+Used DCodes :
+    D13
+    D23
+    D36
+    D37
+    D38
+    D42
+    D43
+*************************************************************
+
+*************************************************************
+Generating : Top Paste
+      File : Phase_Shifting_Network_PCB.GTP
+
+    Adding Layer      : Top Paste
+
+    Adding Layer      : TOP
+
+    Adding Layer      : Multi-Layer
+
+
+Used DCodes :
+    D14
+    D15
+    D16
+    D17
+    D18
+    D19
+    D20
+    D21
+    D22
+    D23
+*************************************************************
+
+*************************************************************
+Generating : Mechanical 1
+      File : Phase_Shifting_Network_PCB.GM1
+
+    Adding Layer      : Mechanical 1
+
+
+Used DCodes :
+    D13
+    D67
+*************************************************************
+
+*************************************************************
+Generating : Bottom 3D Body
+      File : Phase_Shifting_Network_PCB.GM23
+
+    Adding Layer      : Bottom 3D Body
+
+
+Used DCodes :
+    D12
+*************************************************************
+
+*************************************************************
+Generating : Mechanical 13
+      File : Phase_Shifting_Network_PCB.GM13
+
+    Adding Layer      : Mechanical 13
+
+
+Used DCodes :
+    D68
+*************************************************************
+
+*************************************************************
+Generating : Top Assembly
+      File : Phase_Shifting_Network_PCB.GM5
+
+    Adding Layer      : Top Assembly
+
+
+Used DCodes :
+    D12
+*************************************************************
+
+*************************************************************
+Generating : TOP
+      File : Phase_Shifting_Network_PCB.GTL
+
+    Adding Layer      : TOP
+
+    Adding Layer      : Multi-Layer
+
+
+Used DCodes :
+    D13
+    D14
+    D15
+    D16
+    D17
+    D18
+    D19
+    D20
+    D21
+    D22
+    D23
+    D24
+    D36
+    D37
+    D38
+    D41
+    D42
+    D43
+*************************************************************
+
+*************************************************************
+Generating : Top Courtyard
+      File : Phase_Shifting_Network_PCB.GM3
+
+    Adding Layer      : Top Courtyard
+
+
+Used DCodes :
+    D12
+*************************************************************
+
+*************************************************************
+Generating : Mechanical 15
+      File : Phase_Shifting_Network_PCB.GM15
+
+    Adding Layer      : Mechanical 15
+
+
+Used DCodes :
+    D68
+    D69
+*************************************************************
+
+*************************************************************
+Generating : Top Overlay
+      File : Phase_Shifting_Network_PCB.GTO
+
+    Adding Layer      : Top Overlay
+
+
+Used DCodes :
+    D10
+    D11
+    D12
+    D13
+*************************************************************
+
+*************************************************************
+Generating : Top Pad Master
+      File : Phase_Shifting_Network_PCB.GPT
+
+    Adding Layer      : TOP
+
+    Adding Layer      : Multi-Layer
+
+
+Used DCodes :
+    D14
+    D15
+    D16
+    D17
+    D18
+    D19
+    D20
+    D21
+    D22
+    D23
+    D36
+    D37
+    D38
+*************************************************************
+
+*************************************************************
+Generating : Bottom Courtyard
+      File : Phase_Shifting_Network_PCB.GM21
+
+    Adding Layer      : Bottom Courtyard
+
+
+Used DCodes :
+    D12
+*************************************************************
+
+*************************************************************
+Generating : Top 3D Body
+      File : Phase_Shifting_Network_PCB.GM2
+
+    Adding Layer      : Top 3D Body
+
+
+Used DCodes :
+    D12
+*************************************************************
+
+*************************************************************
+Generating : Bottom Component Center
+      File : Phase_Shifting_Network_PCB.GM24
+
+    Adding Layer      : Bottom Component Center
+
+
+Used DCodes :
+    D68
+*************************************************************
+
+*************************************************************
+Generating : GND
+      File : Phase_Shifting_Network_PCB.GP1
+
+    Adding Layer      : GND
+
+    Adding Layer      : Multi-Layer
+
+
+Used DCodes :
+    D44
+    D45
+    D46
+    D47
+    D48
+*************************************************************
+
+*************************************************************
+Generating : Drill Drawing
+      File : Phase_Shifting_Network_PCB.GD1
+
+    Adding Drill Pair : TOP-Bottom
+
+    Adding Layer      : Drill Drawing
+
+
+Used DCodes :
+    D70
+*************************************************************
+
+*************************************************************
+Generating : Drill Guide
+      File : Phase_Shifting_Network_PCB.GG1
+
+    Adding Drill Pair : TOP-Bottom
+
+    Adding Layer      : Drill Guide
+
+
+Used DCodes :
+    D70
+*************************************************************
+
+*************************************************************
+Generating : Profile
+      File : Phase_Shifting_Network_PCB.GM
+
+
+Used DCodes :
+    D71
+*************************************************************
+
