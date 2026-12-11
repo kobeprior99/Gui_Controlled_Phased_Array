@@ -4,7 +4,7 @@ from shapely.geometry import box, Polygon, LineString
 from shapely.ops import unary_union, polygonize
 from shapely import affinity, set_precision
 
-PATCH_DXF = "patch2_GHz_4003C.dxf"
+PATCH_DXF = "single_patch_dxf.dxf"
 c, f0, er, h_sub = 299_792_458.0, 2e9, 3.55, 1.524   # RO4003C, 60 mil
 
 def microstrip(w):                       # Hammerstad, w/h >= 1
@@ -13,13 +13,10 @@ def microstrip(w):                       # Hammerstad, w/h >= 1
     z = 120*np.pi/(np.sqrt(ee)*(u + 1.393 + 0.667*np.log(u + 1.444)))
     return z, ee
 
-# 70.7 ohm width by bisection
-lo, hi = h_sub, 4.0
-for _ in range(60):
-    mid = (lo+hi)/2
-    lo, hi = (mid, hi) if microstrip(mid)[0] > 50*np.sqrt(2) else (lo, mid)
-w70, w50 = mid, 3.35                     # 50 ohm width from the patch DXF
-qw = c/f0/np.sqrt(microstrip(w70)[1])/4*1e3
+# Replace W70 and QW with the ADS LineCalc results for 70.7 ohm, 90 deg
+w50 = 3.35                 # 50 ohm width, mm
+w70 = 1.8                  # 70.7 ohm width from ADS, mm
+qw = 22.98                 # 70.7 ohm quarter wave from ADS, mm
 
 # ---- Patch from DXF ----
 lines = [LineString([(e.dxf.start.x, e.dxf.start.y), (e.dxf.end.x, e.dxf.end.y)])
@@ -64,12 +61,12 @@ doc = ezdxf.new("R2010", units=4)
 doc.layers.add("TOP_COPPER")
 doc.modelspace().add_lwpolyline(list(copper.exterior.coords)[:-1], close=True,
                                 dxfattribs={"layer": "TOP_COPPER"})
-doc.saveas("array_4003C.dxf")
+doc.saveas("array_4003C_v2.dxf")
 
 # ---- SVG, true scale ----
 x0, y0, x1, y1 = copper.buffer(5).bounds
 path = "M" + " L".join(f"{x:.3f},{-y:.3f}" for x, y in copper.exterior.coords) + "Z"
-open("array_4003C.svg", "w").write(
+open("array_4003C_v2.svg", "w").write(
     f'<svg xmlns="http://www.w3.org/2000/svg" width="{x1-x0:.3f}mm" '
     f'height="{y1-y0:.3f}mm" viewBox="{x0:.3f} {-y1:.3f} {x1-x0:.3f} {y1-y0:.3f}">'
     f'<path fill="#b5651d" d="{path}"/></svg>')
