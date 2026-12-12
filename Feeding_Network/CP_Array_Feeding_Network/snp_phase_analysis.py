@@ -136,7 +136,7 @@ def main():
     ax[1].set_ylabel("Error vs target (deg)"); ax[1].set_title("Phase error")
     fig.tight_layout()
     out = args.out or os.path.splitext(args.snp)[0] + "_phase.png"
-    fig.savefig(out, dpi=150)
+    fig.savefig('media/'+out, dpi=150)
     print(f"\nsaved {out}")
     if args.show:
         plt.show()

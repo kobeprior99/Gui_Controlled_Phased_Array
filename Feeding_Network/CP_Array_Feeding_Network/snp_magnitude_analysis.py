@@ -140,7 +140,7 @@ def main():
     ax[0].legend(); ax[2].legend()
     fig.tight_layout()
     out = args.out or os.path.splitext(args.snp)[0] + "_magnitude.png"
-    fig.savefig(out, dpi=150)
+    fig.savefig('media/'+out, dpi=150)
     print(f"\nsaved {out}")
     if args.show:
         plt.show()
