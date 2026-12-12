@@ -1,13 +1,11 @@
-#!/usr/bin/env python3
-"""Relative phase between the output ports of a 5-port Touchstone (.snp/.s5p) file.
+"""Power split (magnitude) between the output ports of a 5-port Touchstone (.snp/.s5p) file.
 
 Port 1 = input, 2 = top left (TL), 3 = top right (TR), 4 = bottom right (BR),
-5 = bottom left (BL).  Target (clockwise, LHCP sequential rotation):
-TL 0, TR -90, BR -180, BL -270 degrees.
+5 = bottom left (BL).  An ideal equal 4-way split puts -6.02 dB in each output.
 
 Usage:
-    python snp_phase_analysis.py simulation_results.snp
-    python snp_phase_analysis.py simulation_results.snp --f0 2e9 --band 5 --show
+    python snp_magnitude_analysis.py simulation_results.snp
+    python snp_magnitude_analysis.py simulation_results.snp --f0 2e9 --band 5 --show
 Needs only numpy and matplotlib.
 """
 import argparse, os, re
@@ -16,7 +14,9 @@ import matplotlib
 import matplotlib.pyplot as plt
 
 NAMES = {2: "TL", 3: "TR", 4: "BR", 5: "BL"}
-TARGET = {2: 0.0, 3: -90.0, 4: -180.0, 5: -270.0}      # degrees
+IDEAL_DB = -10*np.log10(4)               # -6.02 dB
+
+
 UNIT = {"HZ": 1.0, "KHZ": 1e3, "MHZ": 1e6, "GHZ": 1e9}
 
 
@@ -64,14 +64,8 @@ def read_touchstone(path, nports=None):
     return freq, s, z0
 
 
-def wrap_neg(deg):
-    """Wrap to (-360, 0] so results compare directly with 0, -90, -180, -270."""
-    r = -((-np.asarray(deg)) % 360.0)
-    return np.where(r < -360.0 + 1e-6, 0.0, r)      # +1e-14 noise must not wrap to -360
-
-
-def err_wrap(deg):
-    return (np.asarray(deg) + 180.0) % 360.0 - 180.0
+def db(x):
+    return 20*np.log10(np.maximum(abs(x), 1e-12))
 
 
 def main():
@@ -91,52 +85,61 @@ def main():
     print(f"{os.path.basename(args.snp)}: {len(freq)} points, "
           f"{freq[0]/1e9:.3f}-{freq[-1]/1e9:.3f} GHz, Z0 = {z0:g} ohm")
 
-    # phase of S(k,1) relative to the top-left port (port 2)
-    ref = S[:, 1, 0]
-    rel = {k: wrap_neg(np.degrees(np.angle(S[:, k-1, 0]/ref))) for k in NAMES}
-    err = {k: err_wrap(rel[k] - TARGET[k]) for k in NAMES}
+    mag = {k: db(S[:, k-1, 0]) for k in NAMES}                       # |S(k,1)| in dB
+    pw = {k: abs(S[:, k-1, 0])**2 for k in NAMES}                    # power ratios
+    s11 = db(S[:, 0, 0])
+    p_out = sum(pw.values())
+    p_in = 1 - abs(S[:, 0, 0])**2                                    # power accepted at port 1
+    spread = np.max([mag[k] for k in NAMES], axis=0) - np.min([mag[k] for k in NAMES], axis=0)
 
     i0 = np.argmin(abs(freq - args.f0))
     lo, hi = args.f0*(1 - args.band/100), args.f0*(1 + args.band/100)
     inb = (freq >= lo) & (freq <= hi)
-    print(f"\nPhase relative to port 2 (TL) at {freq[i0]/1e9:.4f} GHz")
-    print(f"{'port':<10}{'phase':>10}{'target':>10}{'error':>10}")
+    mean_db = np.mean([mag[k][i0] for k in NAMES])
+    print(f"\nAt {freq[i0]/1e9:.4f} GHz   (ideal each output = {IDEAL_DB:.2f} dB)")
+    print(f"{'port':<10}{'|S|(dB)':>9}{'vs ideal':>10}{'vs mean':>9}{'% of Pin':>10}")
     for k in NAMES:
-        print(f"{k} ({NAMES[k]})".ljust(10) + f"{rel[k][i0]:10.1f}{TARGET[k]:10.1f}{err[k][i0]:10.1f}")
+        share = 100*pw[k][i0]/max(p_in[i0], 1e-12)
+        print(f"{k} ({NAMES[k]})".ljust(10) + f"{mag[k][i0]:9.2f}{mag[k][i0]-IDEAL_DB:10.2f}"
+              f"{mag[k][i0]-mean_db:9.2f}{share:10.1f}")
+    print(f"S11 = {s11[i0]:.1f} dB")
+    print(f"max imbalance between outputs: {spread[i0]:.2f} dB")
+    print(f"power delivered to the 4 outputs: {100*p_out[i0]:.1f}% of incident, "
+          f"{100*p_out[i0]/max(p_in[i0],1e-12):.1f}% of accepted")
+    print(f"loss (accepted but not delivered): {100*(p_in[i0]-p_out[i0]):.1f}% of incident "
+          f"({-10*np.log10(max(p_out[i0]/max(p_in[i0],1e-12),1e-12)):.2f} dB)")
 
-    ph = {k: np.degrees(np.angle(S[i0, k-1, 0])) for k in NAMES}
-    print("\nPhase difference matrix at f0 (column port minus row port, deg, wrapped to +/-180)")
+    print(f"\nPairwise magnitude difference at f0 (column minus row, dB)")
     print("        " + "".join(f"{NAMES[c]:>8}" for c in NAMES))
     for r in NAMES:
-        print(f"{NAMES[r]:<8}" + "".join(f"{err_wrap(ph[c]-ph[r]):8.1f}" for c in NAMES))
-    print("Ideal clockwise steps: TL->TR, TR->BR, BR->BL, BL->TL are each -90.")
-    steps = [(2, 3), (3, 4), (4, 5), (5, 2)]
-    print("Actual steps at f0: " + ", ".join(
-        f"{NAMES[a]}->{NAMES[b]} {err_wrap(ph[b]-ph[a]):.1f}" for a, b in steps))
+        print(f"{NAMES[r]:<8}" + "".join(f"{mag[c][i0]-mag[r][i0]:8.2f}" for c in NAMES))
 
     if inb.any():
-        print(f"\nPhase error over {lo/1e9:.3f}-{hi/1e9:.3f} GHz (+/-{args.band:g}%)")
+        print(f"\nOver {lo/1e9:.3f}-{hi/1e9:.3f} GHz (+/-{args.band:g}%)")
         for k in NAMES:
-            e = err[k][inb]
-            print(f"  {NAMES[k]}: worst {e[np.argmax(abs(e))]:+.1f} deg, rms {np.sqrt(np.mean(e**2)):.1f} deg")
-        allerr = np.vstack([err[k][inb] for k in NAMES])
-        print(f"  all ports: worst |error| {abs(allerr).max():.1f} deg")
+            m = mag[k][inb]
+            print(f"  {NAMES[k]}: {m.min():.2f} to {m.max():.2f} dB")
+        print(f"  worst imbalance {spread[inb].max():.2f} dB, worst S11 {s11[inb].max():.1f} dB, "
+              f"min delivered/accepted {100*np.min(p_out[inb]/np.maximum(p_in[inb],1e-12)):.1f}%")
 
     fg = freq/1e9
-    fig, ax = plt.subplots(1, 2, figsize=(13, 5))
+    fig, ax = plt.subplots(1, 3, figsize=(17, 4.8))
     for k in NAMES:
-        ax[0].plot(fg, rel[k], label=f"port {k} ({NAMES[k]})")
-        ax[0].axhline(TARGET[k], color="0.8", ls="--", lw=.8)
-        ax[1].plot(fg, err[k], label=NAMES[k])
+        ax[0].plot(fg, mag[k], label=f"port {k} ({NAMES[k]})")
+    ax[0].axhline(IDEAL_DB, color="k", ls="--", lw=.8, label="ideal -6.02 dB")
+    ax[0].set_ylabel("|S(k,1)| (dB)"); ax[0].set_title("Transmission to each output")
+    ax[1].plot(fg, spread, color="C3")
+    ax[1].set_ylabel("max - min across outputs (dB)"); ax[1].set_title("Amplitude imbalance")
+    ax[2].plot(fg, s11, color="C4", label="S11")
+    ax[2].plot(fg, 10*np.log10(np.maximum(p_out, 1e-12)), color="C2", label="total to outputs")
+    ax[2].set_ylabel("dB"); ax[2].set_title("Match and total transmitted power")
     for a in ax:
         a.axvline(args.f0/1e9, color="k", lw=.6)
         a.axvspan(lo/1e9, hi/1e9, color="0.93", zorder=0)
-        a.set_xlabel("Frequency (GHz)"); a.grid(alpha=.3); a.legend()
-    ax[0].set_ylabel("Phase relative to port 2 (deg)"); ax[0].set_title("Relative phase (dashed = target)")
-    ax[0].set_yticks([-360, -270, -180, -90, 0])
-    ax[1].set_ylabel("Error vs target (deg)"); ax[1].set_title("Phase error")
+        a.set_xlabel("Frequency (GHz)"); a.grid(alpha=.3)
+    ax[0].legend(); ax[2].legend()
     fig.tight_layout()
-    out = args.out or os.path.splitext(args.snp)[0] + "_phase.png"
+    out = args.out or os.path.splitext(args.snp)[0] + "_magnitude.png"
     fig.savefig(out, dpi=150)
     print(f"\nsaved {out}")
     if args.show:
